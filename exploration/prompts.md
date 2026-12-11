@@ -1,6 +1,6 @@
 # Code0 Chat prompts: paste one at a time
 
-VS Code is open on the laptop screen with Code0 → **Chat** tab. Paste one prompt, press Enter, wait for the full answer, then tell me "done P1" and so on.
+Run in VS Code, Code0 → **Chat** tab, one prompt per turn in order. Each full answer was screenshotted before the next prompt was sent.
 
 **If Code0 asks to run a command or "Allow Bash?" → click Deny.** These are read-only questions.
 

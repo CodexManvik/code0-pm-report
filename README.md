@@ -20,15 +20,16 @@ The same content as one document: [Code0_PM_Submission_Manvik_Talwar.pdf](Code0_
 ## Evidence
 
 - [exploration/ground_truth.md](exploration/ground_truth.md): the repo's call graph, mapped by hand before asking Code0
-- [exploration/verification.md](exploration/verification.md): every Code0 answer checked line by line (about 100 citations), plus the plan Code0 wrote
+- [exploration/verification.md](exploration/verification.md): every Code0 answer checked line by line (99 citations), plus the plan Code0 wrote
 - [findings/findings_log.md](findings/findings_log.md): 13 findings with reproduction steps and suggested fixes; screenshots and logs in [findings/](findings)
+- [findings/listing_check.md](findings/listing_check.md): Marketplace listing data behind opportunity #1
 - [research.md](research.md): sources for the developer-pain and competitor sections
 
 ## Key numbers
 
 | | |
 |---|---|
-| Code0 Chat citations checked | about 100, all correct |
+| Code0 Chat citations checked | 99 checked, all correct (one arithmetic slip in the plan, noted) |
 | Service edges shown in Graph (Online Boutique) | **0 of 16** (14 gRPC + 2 HTTP) |
 | Downstream services shown in Functions' checkout trace | **0 of 6** |
 | Cost of one impact answer via Chat | 44 s, ~5k tokens |

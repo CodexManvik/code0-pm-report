@@ -17,7 +17,7 @@ Five ways I used Code0 to understand an unfamiliar repo (Online Boutique) and de
 ### 1. Orientation: "I've never seen this repo"
 
 - **Goal:** a map of the system in the first ten minutes: services, languages, and how they talk.
-- **What Code0 did:** in 34 s it listed all 11 services and their languages, explained the shared `protos/demo.proto` contract, the `*_SERVICE_ADDR` discovery and the call graph. It also found the only non-gRPC edge (frontend → shoppingassistant over HTTP, `handlers.go:464`) and noted that the README's own service table leaves that service out.
+- **What Code0 did:** in 34 s it listed all 11 services and their languages, explained the shared `protos/demo.proto` contract, the `*_SERVICE_ADDR` discovery and the call graph. It also found the only HTTP edge between application services (frontend → shoppingassistant over HTTP, `handlers.go:464`) and noted that the README's own service table leaves that service out.
 - **What I verified:** all **33 citations** point at lines that support the claims. One gap: its list of checkout's calls left out currency (`main.go:360`) and the shipping quote (`main.go:314`). Currency did appear in its closing summary.
 - **Takeaway:** good enough to replace an hour of reading. But "complete" needs checking, even when every citation is right.
 
@@ -46,7 +46,7 @@ Five ways I used Code0 to understand an unfamiliar repo (Online Boutique) and de
 
 - **Goal:** fix the `context.TODO()` bug, but see exactly what would happen first and approve nothing yet.
 - **What Code0 did:** the plan (`~/.code0/plans/checkout-convertcurrency-context.md`) scoped the change to one token at `main.go:360`. It explained why neither caller (`:302`, `:348`) needs changes and named the one behaviour change. It admitted that its checks prove only that the code compiles: checkout has tests only in `money/`, and CI doesn't test it. Its commands name their directory (`go -C src/checkoutservice`).
-- **What I verified:** the callers; that `money/money_test.go` is the only test file; and that CI's Go test loop (`ci-pr.yaml:54`) covers shippingservice, productcatalogservice and frontend/validator, not checkout.
+- **What I verified:** the callers; that `money/money_test.go` is the only test file; and that CI's Go test loop (`ci-pr.yaml:54`) covers shippingservice, productcatalogservice and frontend/validator, not checkout. I also caught one error: it puts the impact at "2N + 1 calls per order", but its own bullets give N + 1.
 - **Takeaway:** the plan gate is the best part of Code0. But naming the directory came from the agent's own care; the approval doesn't enforce it (findings 05 and 06 show what happens when it doesn't). And the approval card has no impact section; I only knew the impact because I had asked in example 3. Both gaps feed Proposals B and C.
 
 ---

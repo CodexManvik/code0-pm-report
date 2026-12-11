@@ -42,7 +42,7 @@ Install → Code0 opens → Preflight shows 4 checks (3 green, 1 amber: "Claude 
 - The checks use existing signals: the CodeZero output log already records the probe error, the auth state and the repo discovery.
 - Path resolution is local, and needs a Windows test matrix: PowerShell, cmd, Git Bash, WSL.
 - The sign-up change needs the Frigga web app team. The Vörr step becomes a separate, optional flow.
-- Effort: about 5 person-weeks across the extension and the web app.
+- Effort: about 6.5 person-weeks across the extension and the web app (the RICE efforts of #2, #3, #4 and #12).
 
 ---
 
@@ -113,4 +113,4 @@ Approve the plan (the card shows directories) → the agent runs; a command outs
 - The approval model already declares commands; this adds the `cwd` field and enforces it at the spawn point.
 - Path tracking can use the agent's own file-write events instead of a diff, so it ignores edits by other tools.
 - Process tracking: record the PIDs of commands the plan starts.
-- Effort: about 6 person-weeks. No external dependencies.
+- Effort: about 10 person-weeks (#5, #6, #7 and #14). No external dependencies.

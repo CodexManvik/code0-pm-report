@@ -37,7 +37,7 @@ All values are my estimates: no Frigga usage data was available. "Evidence" poin
 
 | # | Opportunity | Problem it solves → evidence | Users | R | I | C | E | **RICE** |
 |---|---|---|---|---|---|---|---|---|
-| 1 | **Listing and README hygiene**: one name per feature, the real provider list, a working changelog | README says "Claude only" while the picker shows 5 providers; the category is "SCM Providers"; the changelog link 404s | Evaluators | 100 | 1 | 80% | 0.5 | **160** |
+| 1 | **Listing and README hygiene**: one name per feature, the real provider list, a working changelog | README says "Claude only" while the picker shows 5 providers; the category is "SCM Providers"; the package ships no changelog ([listing check](../findings/listing_check.md)) | Evaluators | 100 | 1 | 80% | 0.5 | **160** |
 | 2 | **Code0-native sign-up** that skips Vörr's AWS step | F01: IAM keys requested before Code0 is seen; SSM ticked by default | Every new user | 80 | 3 | 70% | 1.5 | **112** |
 | 3 | **Preflight checklist and true diagnostics**: entitlement, Claude CLI path and auth, git and remote, each with a one-click fix | F03, F04, F10: four dead ends, one with a wrong diagnosis | Every new user | 100 | 2 | 90% | 2 | **90** |
 | 4 | **Ask before spending**: no automatic agent runs in Functions without opt-in and a token estimate | F11: clicking a folder spent about 1.8k tokens unasked | Functions users | 70 | 1 | 80% | 1 | **56** |
@@ -57,17 +57,17 @@ All values are my estimates: no Frigga usage data was available. "Evidence" poin
 
 ### Reading the ranking
 
-RICE rewards cheap fixes, so items 1–8 rank at the top. They are **hygiene that should simply ship**; none is a strategic bet. The strategic items rank lower because they're bigger, but they're what changes the product:
+**Rule:** RICE orders work *within* a horizon. Across horizons, I place bets by dependency and by how hard they are for competitors to copy. RICE rewards cheap fixes, so items 1–8 rank at the top. They are **hygiene that should simply ship**; none is a strategic bet. The strategic items rank lower because they're bigger, but they're what changes the product:
 
 - **#9 + #11 + #16 form one bet.** Service-aware edges (#9) are the foundation. Keeping what the agent proved (#11) fills in edges the static analysis misses, such as plain-HTTP calls. Blast radius (#16) turns the graph into a review tool at the two moments that matter: plan approval and PR review. Each makes the next one possible, and #16 can't be trusted without #9.
-- **#6 + #7 + #14 are one bet on execution.** Together they make the claim "approved means exactly this" true by construction instead of by prompt discipline (P6).
+- **#5 + #6 + #7 + #14 are one bet on execution.** Together they make the claim "approved means exactly this" true by construction instead of by prompt discipline (P6).
 
 ## 2.4 Roadmap
 
 | | **Now** (0–6 weeks): stop losing people | **Next** (6–14 weeks): make the gate exact | **Later** (14+ weeks): make structure the product |
 |---|---|---|---|
-| Ship | #1 listing hygiene · #2 Code0 sign-up · #3 preflight and true diagnostics · #4 ask before spending · #8 stack detection · #12 sign-in fallback | #7 directory-bound approvals · #6 task-scoped commits · #5 tasks hygiene · #14 plan-vs-actual · #13 dependency guard | #9 service-aware edges → #11 keep verified findings → **#16 blast radius at approval and on PRs** → #15 MCP · #17 team policies |
+| Ship | #1 listing hygiene · #2 Code0 sign-up · #3 preflight and true diagnostics · #4 ask before spending · #8 stack detection · #12 sign-in fallback | #7 directory-bound approvals · #6 task-scoped commits · #5 tasks hygiene · #14 plan-vs-actual · #13 dependency guard · **#9 service-aware edges (PRD M0–M2)** | **#16 blast radius at approval (M3)** → #11 keep verified findings (M4) → #16 on PRs (M5) → #15 MCP · #17 team policies |
 | Proposal | **A. First run that reaches value** | **C. Exact execution** | **B. Service-aware blast radius (PRD)** |
-| Exit metric | Install → first answered question ≥ 60% (baseline unknown; I hit 4 first-run blockers) | 0 commands run outside their declared directory; 100% of task commits contain only that task's paths | Edge recall ≥ 90% on gRPC repos (baseline 0 of 14); ≥ 40% of approvals view the impact panel |
+| Exit metric | Install → first answered question ≥ 60% (baseline unknown; I hit 4 first-run blockers) | 0 commands run outside their declared directory; 100% of task commits contain only that task's paths | Edge recall ≥ 90% on gRPC repos (baseline 0 of 14 gRPC edges); ≥ 40% of approvals view the impact panel |
 
-The PRD (Section 4) starts its first milestone in "Next", because edge extraction has no dependency on the Now items.
+The PRD (Section 4) starts in week 6: edges (M0–M2) ship in Next, blast radius (M3+) in Later.

@@ -25,9 +25,11 @@ Traps (false positives): emailservice/demo_pb2_grpc.py and recommendationservice
 ## Other edges
 - recommendationservice → productcatalogservice (recommendation_server.py:73, ListProducts)
 - frontend → shoppingassistantservice over **plain HTTP**, not gRPC (handlers.go:464–465). A proto-based graph misses it.
-- frontend dials currency, catalog, cart, recommendation, checkout, shipping, ad (main.go:132–143).
+- frontend dials currency, catalog, cart, recommendation, checkout, shipping, ad (main.go:141–147).
 
 ## Edge count (used in the report)
 Distinct service-to-service edges: **16**.
 - 14 gRPC: frontend → ad, cart, checkout, currency, productcatalog, recommendation, shipping (7; `pb.New*ServiceClient` in src/frontend/*.go); checkout → cart, currency, email, payment, productcatalog, shipping (6); recommendation → productcatalog (1).
 - 2 HTTP: frontend → shoppingassistant (handlers.go:464); loadgenerator → frontend (locustfile.py).
+
+**Counting rule.** An edge is a call from one deployable unit under `src/` to another. Not counted: data stores (cartservice → redis-cart), the OpenTelemetry collector, and external APIs (AlloyDB, Gemini).

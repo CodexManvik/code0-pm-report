@@ -27,7 +27,7 @@ Each entry: what happened, the evidence, why it matters, and a suggested fix.
 
 **What happened:** clicking Sign in and logging in on the website did not sign the extension in. It took several tries. The callback is `vscode://frigga.code0/auth`, and the browser never handed it back to VS Code. The extension showed no "waiting for sign-in" state, no timeout, and no hint about allowing the browser to open VS Code.
 
-**Possible cause:** a blocked or dismissed Firefox prompt for `vscode://` links, or the website sending the user to Vörr setup (finding 01) instead of back to VS Code. **To check:** which step finally fixed it.
+**Possible cause:** a blocked or dismissed Firefox prompt for `vscode://` links, or the website sending the user to Vörr setup (finding 01) instead of back to VS Code. I couldn't isolate which step fixed it.
 
 **Suggestion:** show a pending state with a "Didn't work? Paste this code" fallback (a device-code flow), and log when the callback is received.
 
@@ -119,7 +119,7 @@ CodeZero started `npm --prefix client run dev` for its verification and left it 
 
 **What happened.** Functions listed "11 FEATURES · ASP.NET". The repo is Go, C#, Node, Python and Java, and only cartservice is ASP.NET. The "features" were folders (`.`, `src`, `src/cartservice`, …). Selecting `src/checkoutservice` automatically started an agent run on Claude. It renamed the feature "Order Checkout Orchestration: Places orders by coordinating…" and used about 1.8k tokens, without being asked. The trace it drew was `main.go → money.go → demo.pb.go`.
 
-**Checked against the code.** `PlaceOrder` (checkoutservice/main.go:230) makes 8 gRPC calls to **6 services**: cart :325/:333, productcatalog :344, currency :360, shipping :314/:387, payment :370, email :380. **The trace shows 0 of 6.** The agent's own name for the feature ("coordinating…") describes exactly the edges the trace leaves out.
+**Checked against the code.** `PlaceOrder` (checkoutservice/main.go:230) has 8 gRPC call sites (9 calls per order, since `convertCurrency` runs from two places) to **6 services**: cart :325/:333, productcatalog :344, currency :360, shipping :314/:387, payment :370, email :380. **The trace shows 0 of 6.** The agent's own name for the feature ("coordinating…") describes exactly the edges the trace leaves out.
 
 **Why it matters.** Code0's pitch is understanding how a request moves through a system. In a microservice repo the important edges are RPCs, not imports. A trace that stops at the generated stub (`demo.pb.go`) answers "which files", not "which services". That's the question a developer is actually asking.
 
@@ -131,7 +131,7 @@ CodeZero started `npm --prefix client run dev` for its verification and left it 
 
 **What happened.** The Graph tab, with both indexed repos, showed 29 nodes and 37 edges, "13 unconnected hidden", and "**no service-to-service edges found**, so repositories appear as separate clusters". In Online Boutique the only edges drawn were each service to its own `genproto` folder. "Verify inferred edges" showed nothing visible after about 10 s (I didn't confirm whether it runs in the background).
 
-**Checked against the code.** There are 16 real service-to-service edges: 14 gRPC (frontend dials 7 services, frontend/main.go:132–143; checkout calls 6; recommendation → productcatalog, recommendation_server.py:73) and 2 HTTP (frontend → shoppingassistant, loadgenerator → frontend). The status line suggests Graph treats each repository as one service, so this monorepo collapses into one cluster. The address wiring is explicit in `kubernetes-manifests/*.yaml` (`CURRENCY_SERVICE_ADDR` etc.), and the contracts are all in one file, `protos/demo.proto`. One edge is plain HTTP, frontend → shoppingassistant (handlers.go:464), so no proto-based method would find it.
+**Checked against the code.** There are 16 real service-to-service edges: 14 gRPC (frontend dials 7 services, frontend/main.go:141–147; checkout calls 6; recommendation → productcatalog, recommendation_server.py:73) and 2 HTTP (frontend → shoppingassistant, loadgenerator → frontend). The status line suggests Graph treats each repository as one service, so this monorepo collapses into one cluster. The address wiring is explicit in `kubernetes-manifests/*.yaml` (`CURRENCY_SERVICE_ADDR` etc.), and the contracts are all in one file, `protos/demo.proto`. One edge between application services is plain HTTP, frontend → shoppingassistant (handlers.go:464), so no proto-based method would find it.
 
 **Same gap on ServiceMap.** The React client's `fetch('/api/…')` calls to the Express server don't appear as an edge either.
 

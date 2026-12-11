@@ -54,65 +54,9 @@ Findings 05 and 06 show that approved commands **carry no working directory**, s
 
 ---
 
-## 3. Code0 opportunities (15)
+## 3. Opportunities and recommendation
 
-**RICE units:**
-- **Reach** = % of new installs, or of active orgs, affected per quarter. Findings 01–03 hit every new user.
-- **Impact** is on a 0.25–3 scale.
-- **Confidence** is a %.
-- **Effort** is in person-weeks.
-- **Score** = R×I×C/E.
-
-The Impact column (H/M/L) rates business value to Frigga; the I value rates the effect on each affected user, so the two can differ. Effort maps as L = ≤2 weeks, M = 3–5 weeks, H = ≥8 weeks. All values are my estimates; no Frigga usage data was available.
-
-| # | Opportunity | Problem → evidence | Target user | Impact | Effort | R | I | C | E | Score |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | **Listing hygiene**: category, feature names, version, agent list | "SCM Providers" category; README and listing disagree on agents and names; changelog 404 (notes 1–4) | Evaluators | M | L | 100 | 1 | 80% | 0.5 | 160 |
-| 2 | **Code0-native sign-up** that skips Vörr's AWS step | Finding 01: IAM keys requested before Code0 is seen, with SSM "inside instances" on by default | Every new user | H | L | 80 | 3 | 70% | 1.5 | 112 |
-| 3 | **Preflight checklist** on panel open (entitlement, `claude auth status`, git, remote) with one-click fixes | Findings 03, 04; access wall (note 5) | Every new user | H | L | 100 | 2 | 90% | 2 | 90 |
-| 4 | **Directory-bound approvals**: `server/ $ npm install …` in the approval card, enforced | Findings 05, 06: stray root `package.json`; the gate's "exact" claim is broken | Planned/Coffee users | H | M | 60 | 2 | 90% | 3 | 36 |
-| 5 | **Demo org**: pre-indexed multi-repo sample | Note 6: solo users see an empty Graph/Functions; cross-repo value is invisible | Solo evaluators, champions | M | M | 70 | 2 | 60% | 4 | 21 |
-| 6 | **Task/commit reconciliation**: re-check the tree, name the commit that holds the files | Finding 05: false "not committed"; finding 06: zero commits despite the plan | Planned users | M | L | 50 | 1 | 80% | 2 | 20 |
-| 7 | **Sign-in fallback**: pending state plus device code | Finding 02: silent `auth: signedOut` loop | Users with blocked `vscode://` handlers | M | L | 30 | 2 | 60% | 2 | 18 |
-| 8 | **Plan-vs-actual diff** after a run | SO: 66% "almost right", 45% slower debugging; no check that the run matched the plan | Reviewers, leads | M | M | 50 | 2 | 60% | 4 | 15 |
-| 9 | **MCP exposure** of Functions, Graph and the index to any agent | Sourcegraph, Unblocked and Augment all ship MCP; buyers expect it | Orgs on mixed agents | H | M | 50 | 2 | 60% | 4 | 15 |
-| 10 | **Blast radius** at plan approval and on PRs: services, functions and repos affected, with `file:line` | Impact understanding; 30% low trust (DORA); review cost (SO); no competitor combines it with a pre-write gate **[my assessment]** | Reviewers, tech leads, platform teams | H | H | 60 | 3 | 50% | 8 | 11 |
-| 11 | **Onboarding tours** generated from Functions traces | Onboarding >6 months (Microsoft); juniors spend more time on comprehension (Xia) | New hires, EMs | M | M | 40 | 2 | 50% | 5 | 8 |
-| 12 | **Team plan review**: second approver for risky plans, org policy (for example, prod or infra repos need 2 approvals) | 81% have agent security concerns (SO); B2B governance | Leads, security | H | M | 40 | 2 | 50% | 5 | 8 |
-| 13 | **Org metrics**: plans approved/reverted, index coverage, new-hire time to first PR | Buyers need ROI; DORA framing | Eng managers, buyers | M | M | 30 | 2 | 50% | 4 | 7.5 |
-| 14 | **Stale-doc detection**: docs that cite moved or deleted symbols | SlashData 31%/46%; Swimm's niche | Doc owners | L | M | 40 | 1 | 50% | 5 | 4 |
-| 15 | **Code→infra→incident links**: Functions node → Vörr resource → Shankh incidents | Cross-sell to Frigga's DevOps customers; no evidence of demand **[speculative]** | SRE/DevOps consultancies | H | H | 20 | 3 | 40% | 10 | 2.4 |
-
-RICE rewards cheap fixes. Items 1–3, 6 and 7 are **funnel hygiene**: they should simply ship. They aren't strategic bets.
-
----
-
-## 4. Recommendation
-
-**Three feature proposals:**
-
-1. **First-run that reaches value (#2 + #3 + #7, with #5 as stretch).** All of findings 01–04 sit between install and first value, and there are about 700 installs to convert. For a B2B tool the first user is the internal champion. If the champion is asked for AWS keys or dead-ends on `/login`, the org never sees Code0. The demo org addresses note 6: the champion can show cross-repo value before indexing the company's code.
-2. **Directory-bound, plan-verified execution (#4 + #6 + #8).** The plan gate is Code0's distinctive feature, and findings 05 and 06 show it currently approves commands that mean different things depending on the shell's directory. Binding each command to a directory, reconciling commits, and diffing the plan against what actually ran makes "approved means exactly this" true. That is the trust claim a security-minded buyer checks.
-3. **Blast radius at plan approval and on PRs (#10).** This turns the index into a review tool. See the PRD pick below.
-
-**Why not MCP exposure (#9) in the top three:** exposing the raw index on its own makes Code0 one more context server, competing head-on with Sourcegraph and Unblocked. MCP should instead be the delivery surface for blast radius in a later phase.
-
-**Single PRD: Blast radius (#10).** It ranks low on RICE (8 weeks of effort, 50% confidence) and was chosen for strategic fit, not score. It is the only candidate that passes all three tests:
-- **Pain:** change impact and review of AI-generated code are the measured trust gap (SO 66%/45%/46%, DORA 30%).
-- **Product evidence:** Code0's value is cross-repo (note 6), but today it shows only *inside* the extension. The findings show the gate approves without saying *where* or *what else* is touched.
-- **Competitor gap:** Sourcegraph and Greptile index broadly but aren't tied to an approval gate. Copilot, Cursor and Claude Code gate edits but don't trace across uncloned repos. *This is my reading of public docs, not a tested claim.*
-
-**Why it fits Frigga's business:**
-- **Org-level adoption:** a blast-radius summary posted on a PR reaches reviewers who never installed Code0. That is how a seat sale becomes an org sale.
-- **DevOps-consulting customers:** they work in unfamiliar, multi-repo client estates where "what breaks if we change this" is the first question.
-- **Platform:** the same graph can later extend to infrastructure (Vörr) and incidents (Shankh) (#15), which makes Code0 an entry point to the platform rather than a standalone IDE.
-- **Defensibility:** it uses data competitors don't combine (the org index plus the plan) and keeps value in Frigga's index even if users switch agents. That matters as MCP context engines commoditise retrieval.
-
-**Risks to state in the PRD:**
-- Graph precision on dynamic dispatch and config-driven calls.
-- Noisy output on large PRs.
-- PR posting needs GitHub/GitLab app permissions, a new trust surface.
-- The cross-repo claim needs measuring on a real multi-repo org first.
+The first-pass opportunity list and recommendation that were drafted here have been superseded. The final, re-scored list (17 items), the roadmap and the reasoning for the PRD pick are in [submission/02_opportunities.md](submission/02_opportunities.md).
 
 ---
 

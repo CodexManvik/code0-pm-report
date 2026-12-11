@@ -8,15 +8,15 @@
 
 ## Why this repo
 
-Code0's pitch is *understanding* a codebase, including how a request moves across services and repos. So I picked a repo where that is the hard part. Online Boutique has 11 services written in Go, C#, Node.js, Python and Java. They talk over gRPC, with one plain-HTTP edge, and the contracts live in a single `protos/demo.proto`. It's well known, but I had never read it. That made it a fair test of "I've never seen this repo; help me understand it".
+Code0's pitch is *understanding* a codebase, including how a request moves across services and repos. So I picked a repo where that is the hard part. Online Boutique has 11 application services written in Go, C#, Node.js, Python and Java, plus a load generator. They talk over gRPC, with one plain-HTTP edge between application services, and the contracts live in a single `protos/demo.proto`. It's well known, but I had never read it. That made it a fair test of "I've never seen this repo; help me understand it".
 
-**Method.** Before asking Code0 anything, I mapped the checkout flow and every caller of `CurrencyService.Convert` myself, by grep and by reading the source ([ground truth](../exploration/ground_truth.md)). I checked every file:line Code0 cited against the code, about 100 citations in all. Each finding below links to a screenshot or a log line.
+**Method.** Before asking Code0 anything, I mapped the checkout flow and every caller of `CurrencyService.Convert` myself, by grep and by reading the source ([ground truth](../exploration/ground_truth.md)). I checked every file:line Code0 cited against the code, 99 citations in all. Each finding below links to a screenshot or a log line.
 
 ## Summary
 
 | Area | Verdict | Evidence |
 |---|---|---|
-| Chat comprehension | **Excellent.** About 100 of 100 citations correct. It found unprompted bugs and corrected itself | P1–P3 |
+| Chat comprehension | **Excellent.** 99 of 99 checked citations correct. It found unprompted bugs and corrected itself | P1–P3 |
 | Plan gate | **Strong.** Exact scope, honest about what its tests can't prove, an undo path | P6 |
 | Indexing | **Fast.** 277 files and 2,074 symbols in about 1 s, with no fork needed | CodeZero log |
 | Functions (feature traces) | **Misses the edges that matter.** The checkout trace shows 0 of the 6 services checkout calls | Finding 11 |
@@ -46,9 +46,9 @@ Finding 10 is the most instructive. The correct diagnosis was already in Code0's
 
 ### What worked well
 
-**1. Chat answers were accurate and deep.** Across three questions I checked about 100 file:line citations, and every one pointed at a line that supports its claim.
-- *Orientation (P1):* it listed all 11 services and their languages, and found the one plain-HTTP edge (frontend → shoppingassistant, `handlers.go:464`). It also noticed that the README's own service table leaves out shoppingassistantservice.
-- *Order trace (P2):* it gave all 9 of checkout's downstream calls in execution order, with an exact call count (2N + 7 gRPC calls for N items). It started by **correcting its previous answer**, which had listed calls in file order. Unprompted, it flagged three real problems: the card is charged before shipping with no rollback, errors are swallowed (`_ = cs.emptyUserCart`), and `convertCurrency` uses `context.TODO()` and so drops deadlines and trace context. That last one was a trap I had planted for a later question.
+**1. Chat answers were accurate and deep.** Across three questions I checked 99 file:line citations, and every one pointed at a line that supports its claim.
+- *Orientation (P1):* it listed all 11 services and their languages, and found the one HTTP edge between application services (frontend → shoppingassistant, `handlers.go:464`). It also noticed that the README's own service table leaves out shoppingassistantservice.
+- *Order trace (P2):* it gave all 9 of checkout's downstream calls in execution order (8 call sites; `convertCurrency` runs from two places), with an exact call count (2N + 7 gRPC calls for N items). It started by **correcting its previous answer**, which had listed calls in file order. Unprompted, it flagged three real problems: the card is charged before shipping with no rollback, errors are swallowed (`_ = cs.emptyUserCart`), and `convertCurrency` uses `context.TODO()` and so drops deadlines and trace context. That last one was a trap I had planted for a later question.
 - *Change impact (P3):* asked to add a *required* field to `CurrencyConversionRequest`, it first **challenged the premise**: proto3 (`demo.proto:15`) has no `required`. Then it separated the two real callers from generated stubs that only mention the type. That's exactly the false positive I expected a text search to fall into. It noticed that three hand-copied `.proto` files differ from the original only in the `go_package` lines (I diffed them), that there are exactly nine `genproto.sh` scripts, and that CI never checks generated code is up to date.
 
 **2. The plan gate is the most distinctive thing in the product.** Asked to fix the `context.TODO()` bug "plan only", Code0 wrote a plan that:
@@ -58,6 +58,8 @@ Finding 10 is the most instructive. The correct diagnosis was already in Code0's
 - said plainly that the tests can't prove it. Only `money/` has tests, and CI doesn't test checkoutservice (`ci-pr.yaml:54`, verified).
 
 Nothing ran before approval.
+
+One slip: the plan says the change affects "2N + 1 calls per order", but its own two bullets add up to N + 1 (N item prices at `main.go:348`, one shipping quote at `:302`). I missed it on first read too. A reviewer checks impact by counting by hand, which is the gap Proposal B closes.
 
 **3. Indexing was fast and needed no setup.** A plain public clone, with no fork, was indexed (277 files, 2,074 symbols, about 1 s) and uploaded to the team graph.
 

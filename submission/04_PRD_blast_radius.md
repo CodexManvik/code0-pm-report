@@ -20,7 +20,7 @@ Before a developer lets an agent change code, or merges a change, they need to k
 | Chat: "what breaks if I add a field to CurrencyConversionRequest?" | A correct, excellent answer: 2 real callers, generated code separated out, a safe rollout order | Verified line by line |
 | Plan approval for a one-line fix | Commands and scope, but **no impact section** | Impact was only in the chat prose |
 
-So the knowledge exists: the agent produces it on demand, with about 100 verified citations across three answers. But the product doesn't keep it. Each answer cost **34–44 s and 3.7k–5k tokens** of the user's own subscription. A teammate asking the same question pays again. And a reviewer approving a plan never sees impact unless they think to ask.
+So the knowledge exists: the agent produces it on demand, with 99 verified citations across three answers. But the product doesn't keep it. Each answer cost **34–44 s and 3.7k–5k tokens** of the user's own subscription. A teammate asking the same question pays again. And a reviewer approving a plan never sees impact unless they think to ask.
 
 Industry data says this is where trust breaks. 66% of developers say AI output is "almost right" (Stack Overflow 2025), and 30% have little or no trust in AI-generated code (DORA 2025). Change impact is what reviewers can't check quickly.
 
@@ -34,6 +34,8 @@ Industry data says this is where trust breaks. 66% of developers say AI output i
 **Non-goals for v1:** runtime traffic analysis (traces, service mesh), infrastructure-level impact (Vörr), automatic blocking of merges, and message queues beyond tagging the topic name.
 
 ## 3. Personas and user stories
+
+The personas are assumptions built from the research and from my own exploration, not from interviews. Their numbers (plans a week, team size) are illustrative and should be replaced with data from Code0 design partners in M0.
 
 **Priya, tech lead (primary).** She reviews 10–20 agent plans and PRs a week across 8 services, and owns checkout.
 - *As a reviewer, I want each plan's approval card to list the services it affects, so I can approve a one-service change in seconds and look harder at a three-service one.*
@@ -121,7 +123,7 @@ sequenceDiagram
 | FR-6 | Graph shows a service-level view by default. Clicking an edge lists its evidence and opens the line in the editor | Must |
 | FR-7 | The Functions trace continues across a resolved RPC into the implementing service's handler | Should |
 | **Blast radius** | | |
-| FR-8 | Given a set of changed symbols, compute affected services by BFS over reversed edges. Each service gets its shortest hop distance and the path that reaches it | Must |
+| FR-8 | Classify each changed symbol. A **contract change** (a `.proto` message, field or rpc, or an exported handler signature) propagates: BFS over reversed edges from the owning service gives every caller its shortest hop distance and path. An **implementation-only change** affects only the owning service; the panel lists the outbound edges the changed code touches, and lists callers separately as "contract unchanged", without counting them in the summary | Must |
 | FR-9 | A plan's changed symbols come from the files and functions it declares. After execution, they're recomputed from the actual diff | Must |
 | FR-10 | The approval card shows a one-line summary ("affects 2 services: checkout, frontend · 1 hop") and expands to an impact panel with evidence | Must |
 | FR-11 | Changes to a `.proto` message mark every service that compiles that proto as affected, separating real callers from generated-only users | Must |
@@ -150,14 +152,16 @@ sequenceDiagram
 
 ## 8. Implementation milestones
 
+Weeks match the roadmap (Section 2.4). About 18 person-weeks: roughly one engineer, plus design from M3.
+
 | Milestone | Scope | Exit criteria | Est. |
 |---|---|---|---|
-| **M0. Evaluation set** (week 0–1) | Ground-truth edge lists for 5 public repos: Online Boutique, an Istio Bookinfo-style HTTP app, a Java gRPC monorepo, a Node and Express pair, and one polyglot org with 2+ repos | Labelled edges with file:line, reviewed by two people | 1 pw |
-| **M1. gRPC edges** (weeks 1–5) | FR-1, FR-2, FR-4, FR-5, FR-6 for Go, Python, Node, Java and C# | Online Boutique: ≥ 13 of 14 gRPC edges, 0 false callers from generated stubs | 5 pw |
-| **M2. HTTP and wiring** (weeks 5–8) | FR-3, FR-7 | ≥ 70% HTTP recall on the eval set; the frontend → shoppingassistant edge found | 3 pw |
-| **M3. Blast radius at approval** (weeks 8–11) | FR-8 to FR-12, impact panel | Proto-change scenario (P3) matches the manual answer; p95 under 2 s | 3 pw |
-| **M4. Pinning** (weeks 11–13) | FR-13, FR-14 | Pinned edges shared org-wide; staleness marking works on a test commit | 2 pw |
-| **M5. PR comments, beta** (weeks 13–17) | FR-15 to FR-17, GitHub first | 5 design-partner orgs; < 10% of comments marked "not useful" | 4 pw |
+| **M0. Evaluation set** (weeks 6–7) | Ground-truth edge lists for 5 public repos: Online Boutique, an Istio Bookinfo-style HTTP app, a Java gRPC monorepo, a Node and Express pair, and one polyglot org with 2+ repos | Labelled edges with file:line, reviewed by two people | 1 pw |
+| **M1. gRPC edges** (weeks 7–11) | FR-1, FR-2, FR-4, FR-5, FR-6 for Go, Python, Node, Java and C# | Online Boutique: ≥ 13 of 14 gRPC edges, 0 false callers from generated stubs | 5 pw |
+| **M2. HTTP and wiring** (weeks 11–14) | FR-3, FR-7 | ≥ 70% HTTP recall on the eval set; the frontend → shoppingassistant edge found | 3 pw |
+| **M3. Blast radius at approval** (weeks 14–17) | FR-8 to FR-12, impact panel | Proto-change scenario (P3) matches the manual answer; p95 under 2 s | 3 pw |
+| **M4. Pinning** (weeks 17–19) | FR-13, FR-14 | Pinned edges shared org-wide; staleness marking works on a test commit | 2 pw |
+| **M5. PR comments, beta** (weeks 19–23) | FR-15 to FR-17, GitHub first | 5 design-partner orgs; < 10% of comments marked "not useful" | 4 pw |
 
 **Dependencies.** The index service (symbols and the per-language parsers that exist today), the plan-gate data model (declared files and commands), a GitHub app (M5), and design partners from Frigga's DevOps customers.
 
@@ -165,6 +169,7 @@ sequenceDiagram
 - **Dynamic dispatch and config-driven hosts** lower recall. *Mitigation:* label edges as inferred, allow pinning, and measure on M0.
 - **Noise on large PRs.** *Mitigation:* collapse to services, cap at the top 10 paths, and keep the depth limit.
 - **PR permissions as a new trust surface.** *Mitigation:* opt-in per repo, read-only scope plus comments, and no merge blocking.
+- **Why Code0 and not Sourcegraph or a catalog.** Sourcegraph and Backstage see code after it is written. Code0 sees the *plan* before any code exists, so it is the only place impact can be shown at the moment of approval, and recomputed from the real diff after execution (FR-9). 
 - **Overlap with service catalogs** (Backstage, Port). *Mitigation:* export edges in the Backstage catalog format later, so we complement them rather than compete.
 
 ## 9. Success metrics and acceptance criteria
@@ -177,16 +182,16 @@ sequenceDiagram
 | Edge precision (resolved) | n/a | ≥ 95% |
 | Time and cost to answer "what does changing X affect?" | 44 s, ~5k tokens (P3 via chat) | < 2 s, 0 tokens |
 | Plan approvals where the impact panel is opened | 0 (doesn't exist) | ≥ 40% of multi-service plans |
-| Plans revised after viewing impact | n/a | Tracked; a healthy range is 5–15% |
+| Plans revised after viewing impact | n/a | Tracked; no target until the M5 beta gives a baseline |
 | PR comments rated useful (beta) | n/a | ≥ 70% of reactions positive |
-| **North star:** weekly active reviewers who never installed Code0 but read a comment | 0 | Track growth; leading indicator for org expansion |
+| **North star:** weekly unique people without Code0 who click an evidence link in a PR comment (links go through a redirect that counts clicks) | 0 | Track growth; leading indicator for org expansion |
 
 ### Acceptance criteria (v1, M1–M3)
 
 1. **Given** Online Boutique at `cd7185d`, **when** it is indexed, **then** Graph's service view shows the edges frontend → {currency, catalog, cart, recommendation, checkout, shipping, ad}, checkout → {cart, catalog, currency, shipping, payment, email} and recommendation → catalog, each with file:line evidence that opens the right line.
 2. **Given** the same repo, **when** I ask who calls `CurrencyService`, **then** emailservice and recommendationservice are **not** listed (they contain only generated stubs).
 3. **Given** a plan that edits `CurrencyConversionRequest` in `protos/demo.proto`, **when** the approval card renders, **then** it shows currencyservice (server), frontend and checkout (callers, 1 hop) and the services that only compile the proto, marked "regenerate only", within 2 s.
-4. **Given** a plan that changes only `checkoutservice/main.go:360`, **when** the approval card renders, **then** it shows a summary of 1 service, plus the edges it touches (checkout → currency) with evidence.
+4. **Given** a plan that changes only `checkoutservice/main.go:360`, **when** the approval card renders, **then** it classifies the change as implementation-only and shows a summary of 1 service, plus the edge it touches (checkout → currency) with evidence. frontend, which calls checkout, is listed as "contract unchanged" and not counted.
 5. **Given** an edge with kind `inferred`, **then** it's drawn dashed and labelled "inferred", and it's never counted in the approval summary without that label.
 6. **Given** a pinned edge whose evidence line is deleted in a later commit, **when** the index updates, **then** the edge shows "needs re-check".
 
