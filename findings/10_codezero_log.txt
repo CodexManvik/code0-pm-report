@@ -1,0 +1,33 @@
+10:47:00.949  build: 2.3.0+48 (ba85fc0)
+10:47:02.046  startup: opened the chat
+10:47:04.288  auth: checking (accounts=https://ai.frigga.cloud identity=https://auth.frigga.cloud/api/v1/identity)
+10:47:10.399  auth: session renewed
+10:47:11.803  discovery: search stopped early — ran out of time. Narrow code0.repoScanRoots or lower code0.repoScanDepth.
+10:47:12.503  auth: authenticated
+10:47:12.505  discovery: cache cleared (user refreshed the files view)
+10:47:12.513  update: none — Up to date, or waiting on the Marketplace.
+10:47:13.740  index: keeping 2 repositories in step with the team's graph
+10:47:13.741  discovery: cache cleared (user refreshed the files view)
+10:47:13.829  identity: signed in; organisation tier free
+10:47:16.623  discovery: search stopped early — ran out of time. Narrow code0.repoScanRoots or lower code0.repoScanDepth.
+10:47:17.171  discovery: search stopped early — ran out of time. Narrow code0.repoScanRoots or lower code0.repoScanDepth.
+10:47:18.474  discovery: 17 local repositories (15 with a remote) in 3447ms
+10:47:20.557  discovery: 36 local repositories (33 with a remote) in 15956ms
+10:47:21.126  slash-command probe stream failed: ReferenceError: Claude Code native binary not found at /c/Users/manvi/.local/bin/claude. Please ensure Claude Code is installed via native installer or specify a valid path with options.pathToClaudeCodeExecutable.
+10:47:21.126  probe: 0 commands, ? MCP servers in 3045ms
+10:47:21.126  probe: code0 unreachable — Claude Code answered, but said nothing about whether CodeZero's tools attached.
+10:47:21.218  discovery: cache cleared (a repository was added to Code Zero)
+10:47:22.630  discovery: 36 local repositories (33 with a remote) in 8877ms
+10:47:26.192  discovery: search stopped early — ran out of time. Narrow code0.repoScanRoots or lower code0.repoScanDepth.
+10:47:26.258  discovery: 36 local repositories (33 with a remote) in 4146ms
+10:47:29.307  indexer: indexer: built github/codexmanvik/frigga_sde @ 1e9c56c97690 — 137 files, 137 symbols, 73 parsed, 64 replayed
+10:47:29.686  index codexmanvik/frigga_sde: uploaded 1e9c56c97690 (start)
+10:47:30.627  indexer: indexer: built github/googlecloudplatform/microservices-demo @ cd7185dbb081 — 277 files, 2074 symbols, 277 parsed, 0 replayed
+10:47:30.868  index googlecloudplatform/microservices-demo: uploaded cd7185dbb081 (start)
+10:47:58.225  slash-command probe stream failed: ReferenceError: Claude Code native binary not found at /c/Users/manvi/.local/bin/claude. Please ensure Claude Code is installed via native installer or specify a valid path with options.pathToClaudeCodeExecutable.
+10:47:58.225  probe: 0 commands, ? MCP servers in 409ms
+10:47:58.225  probe: code0 unreachable — Claude Code answered, but said nothing about whether CodeZero's tools attached.
+10:48:00.320  slash-command probe stream failed: ReferenceError: Claude Code native binary not found at /c/Users/manvi/.local/bin/claude. Please ensure Claude Code is installed via native installer or specify a valid path with options.pathToClaudeCodeExecutable.
+10:48:00.321  probe: 0 commands, ? MCP servers in 120ms
+10:48:00.321  probe: code0 unreachable — Claude Code answered, but said nothing about whether CodeZero's tools attached.
+10:48:37.146  code0 telemetry: send failed (Canceled); 0 turn(s) held, retrying in 5s
