@@ -5,7 +5,7 @@
   <text x="24" y="30" font-size="15" font-weight="700" fill="#222">Code0 · Graph · Services view</text>
   <rect x="24" y="44" width="600" height="492" rx="8" fill="#fff" stroke="#c8ccd2"/>
   <rect x="40" y="56" width="130" height="26" rx="4" fill="#0077c8"/><text x="52" y="74" fill="#fff">Services ▾</text>
-  <rect x="178" y="56" width="170" height="26" rx="4" fill="#fff" stroke="#c8ccd2"/><text x="190" y="74" fill="#333">☑ Blast radius  depth 2</text>
+  <rect x="178" y="56" width="170" height="26" rx="4" fill="#fff" stroke="#c8ccd2"/><text x="190" y="74" fill="#333">☑ Blast radius  depth 1</text>
   <rect x="356" y="56" width="160" height="26" rx="4" fill="#fff" stroke="#c8ccd2"/><text x="368" y="74" fill="#333">☐ Resolved edges only</text>
   <!-- edges -->
   <g stroke-width="2" fill="none">
@@ -35,7 +35,7 @@
   <text x="656" y="126" font-weight="700">If this changes or fails</text>
   <text x="656" y="148">hop 1  frontend</text>
   <text x="656" y="168">hop 1  checkoutservice</text>
-  <text x="656" y="188" fill="#555">hop 2  none (frontend is the edge)</text>
+  <text x="656" y="188" fill="#555">hop 2  loadgenerator (hidden by depth 1)</text>
   <text x="656" y="222" font-weight="700">Evidence</text>
   <text x="656" y="244" font-family="Consolas, monospace" font-size="12" fill="#0077c8">frontend/rpc.go:81</text>
   <text x="656" y="262" font-family="Consolas, monospace" font-size="12" fill="#0077c8">frontend/rpc.go:31</text>

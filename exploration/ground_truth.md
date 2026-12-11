@@ -15,6 +15,8 @@ Established by grep and reading source, before asking Code0.
 | EmptyCart | cartservice | main.go:333 |
 | SendOrderConfirmation | emailservice | main.go:380 |
 
+These are 8 call sites. Checkout makes 9 calls per order because `convertCurrency` (:360) runs from two places: once per cart item (:348) and once for the shipping quote (:302).
+
 Trap: `convertCurrency` (main.go:360) passes `context.TODO()` instead of the request `ctx`, so currency calls from checkout lose the deadline and trace context. Does Code0 notice?
 
 ## Who calls CurrencyService.Convert (protos/demo.proto:142; server src/currencyservice/server.js:138)

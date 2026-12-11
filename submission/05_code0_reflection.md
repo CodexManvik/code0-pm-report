@@ -24,7 +24,7 @@ Five ways I used Code0 to understand an unfamiliar repo (Online Boutique) and de
 ### 2. Tracing "place order" end to end
 
 - **Goal:** the exact chain from the browser's form post to every downstream call, in execution order.
-- **What Code0 did:** in Chat, it gave a table of all 9 checkout calls in the order they run, with caller and receiver file:line, and an exact call count (2N + 7 gRPC calls for N items). It opened by **correcting its previous answer**, which had used file order. Without being asked, it flagged three real problems: no rollback if shipping fails after the card is charged; errors swallowed (`_ = cs.emptyUserCart`, `handlers.go:378`); and `context.TODO()` in `convertCurrency`, which drops deadlines and the trace.
+- **What Code0 did:** in Chat, it gave a table of all 9 checkout calls in the order they run, with caller and receiver file:line, and an exact call count (2N + 7 gRPC calls for N items). It opened by **correcting its previous answer**, which had used file order. Without being asked, it flagged three real problems: no rollback if shipping fails after the card is charged; errors swallowed (`_ = cs.emptyUserCart`, `main.go:263`); and `context.TODO()` in `convertCurrency`, which drops deadlines and the trace.
 - **What I verified:** **38 of 38** citations, the call order against `PlaceOrder` (`main.go:230–279`), and the call count. Separately, the **Functions** tab for the same feature drew `main.go → money.go → demo.pb.go`, showing **none** of the 6 services, and clicking it spent about 1.8k tokens without asking.
 - **Takeaway:** this was the most useful moment in the product. It also exposed the main gap: the agent's understanding isn't reflected in the structural views.
 

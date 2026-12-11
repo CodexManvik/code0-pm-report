@@ -12,12 +12,12 @@
   <text x="64" y="236" font-family="Consolas, monospace" fill="#333">src/checkoutservice $ go vet ./...   ·   go test ./...</text>
   <rect x="44" y="256" width="812" height="190" rx="6" fill="#eef4fb" stroke="#0077c8" stroke-width="1.5"/>
   <text x="62" y="282" font-weight="700" fill="#0b4f86">Impact   ·   NEW</text>
-  <text x="62" y="306" font-size="14" fill="#111"><tspan font-weight="700">Affects 1 service</tspan> (checkoutservice). Touches 1 edge. No other service needs to change.</text>
+  <text x="62" y="306" font-size="14" fill="#111"><tspan font-weight="700">Affects 1 service</tspan> (checkoutservice). Touches 1 edge. frontend: contract unchanged, not counted.</text>
   <text x="62" y="336" fill="#333">hop 0</text><rect x="110" y="322" width="150" height="22" rx="11" fill="#fff" stroke="#0077c8"/><text x="122" y="338" fill="#0b4f86">checkoutservice</text>
   <text x="272" y="338" fill="#555">→ calls →</text>
   <rect x="340" y="322" width="140" height="22" rx="11" fill="#fff" stroke="#8a94a0"/><text x="354" y="338" fill="#333">currencyservice</text>
   <text x="492" y="338" fill="#555">gRPC Convert · resolved</text>
-  <text x="62" y="370" fill="#333">Callers of the changed function:</text>
+  <text x="62" y="370" fill="#333">Callers of the changed function (in this service):</text>
   <text x="80" y="390" font-family="Consolas, monospace" fill="#0077c8" text-decoration="underline">main.go:302  shipping cost</text>
   <text x="330" y="390" font-family="Consolas, monospace" fill="#0077c8" text-decoration="underline">main.go:348  per cart item</text>
   <text x="62" y="420" fill="#555">Behaviour change: currency calls now stop when the order request is cancelled.</text>
@@ -25,5 +25,5 @@
   <rect x="44" y="466" width="812" height="1" fill="#e1e4e8"/>
   <rect x="660" y="482" width="96" height="34" rx="6" fill="#fff" stroke="#8a94a0"/><text x="682" y="504" fill="#333">Revise</text>
   <rect x="764" y="482" width="92" height="34" rx="6" fill="#0077c8"/><text x="784" y="504" fill="#fff" font-weight="700">Approve</text>
-  <text x="44" y="504" fill="#777">Impact computed from the index in 0.4 s · no tokens used</text>
+  <text x="44" y="504" fill="#777">Impact computed from the index · no tokens used</text>
 </svg>

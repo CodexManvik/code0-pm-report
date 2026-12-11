@@ -141,7 +141,7 @@ sequenceDiagram
 
 | ID | Requirement |
 |---|---|
-| NFR-1 | **Speed.** Blast radius for a plan renders in under 2 s at p95 for an organisation of up to 500 services and 50k edges, with no LLM call on that path |
+| NFR-1 | **Speed.** Blast radius for a plan renders in under 2 s at p95, with no LLM call on that path. Sizing target for M3: an organisation of up to 500 services and 50k edges. This is a hypothesis to measure in M0, not a measured limit (the ServiceMap prototype answers on 15 to 30 services in milliseconds) |
 | NFR-2 | **Precision first.** Resolved edges ≥ 95% precision on the evaluation set. Inferred edges are visually distinct and never shown as fact |
 | NFR-3 | **Recall.** ≥ 90% of gRPC edges and ≥ 70% of HTTP edges on the evaluation set (Section 9) |
 | NFR-4 | **Freshness.** Edges are recomputed incrementally on index update, under 60 s after push for a changed repo |
@@ -152,7 +152,7 @@ sequenceDiagram
 
 ## 8. Implementation milestones
 
-Weeks match the roadmap (Section 2.4). About 18 person-weeks: roughly one engineer, plus design from M3.
+Weeks match the roadmap (Section 2.4). About 19 person-weeks (this matches #9 = 9, #11 = 3 and #16 = 7 in the opportunities table): one to two engineers, plus design from M3. The roadmap assumes three engineers in total (about 3 person-weeks a week); see Section 2.4 of the opportunities document.
 
 | Milestone | Scope | Exit criteria | Est. |
 |---|---|---|---|
@@ -160,7 +160,7 @@ Weeks match the roadmap (Section 2.4). About 18 person-weeks: roughly one engine
 | **M1. gRPC edges** (weeks 7–11) | FR-1, FR-2, FR-4, FR-5, FR-6 for Go, Python, Node, Java and C#. A prototype ([callmap](https://github.com/CodexManvik/callmap)) already reaches 14 of 14 on Online Boutique, so M1 is about making it robust, not proving it | Online Boutique: ≥ 13 of 14 gRPC edges, 0 false callers from generated stubs | 5 pw |
 | **M2. HTTP and wiring** (weeks 11–14) | FR-3, FR-7 | ≥ 70% HTTP recall on the eval set; the frontend → shoppingassistant edge found | 3 pw |
 | **M3. Blast radius at approval** (weeks 14–17) | FR-8 to FR-12, impact panel | Proto-change scenario (P3) matches the manual answer; p95 under 2 s | 3 pw |
-| **M4. Pinning** (weeks 17–19) | FR-13, FR-14 | Pinned edges shared org-wide; staleness marking works on a test commit | 2 pw |
+| **M4. Pinning** (weeks 17–19) | FR-13, FR-14 | Pinned edges shared org-wide; staleness marking works on a test commit | 3 pw |
 | **M5. PR comments, beta** (weeks 19–23) | FR-15 to FR-17, GitHub first | 5 design-partner orgs; < 10% of comments marked "not useful" | 4 pw |
 
 **Dependencies.** The index service (symbols and the per-language parsers that exist today), the plan-gate data model (declared files and commands), a GitHub app (M5), and design partners from Frigga's DevOps customers.
@@ -169,7 +169,7 @@ Weeks match the roadmap (Section 2.4). About 18 person-weeks: roughly one engine
 - **Dynamic dispatch and config-driven hosts** lower recall. *Mitigation:* label edges as inferred, allow pinning, and measure on M0.
 - **Noise on large PRs.** *Mitigation:* collapse to services, cap at the top 10 paths, and keep the depth limit.
 - **PR permissions as a new trust surface.** *Mitigation:* opt-in per repo, read-only scope plus comments, and no merge blocking.
-- **Why Code0 and not Sourcegraph or a catalog.** Sourcegraph and Backstage see code after it is written. Code0 sees the *plan* before any code exists, so it is the only place impact can be shown at the moment of approval, and recomputed from the real diff after execution (FR-9). 
+- **Why Code0 and not Sourcegraph or a catalog.** Sourcegraph and Backstage see code after it is written. Code0 sees the *plan* before any code exists, so it can show impact at the moment of approval, which I did not find in Cursor's or Copilot's public docs (my reading, not tested), and recomputed from the real diff after execution (FR-9). 
 - **Overlap with service catalogs** (Backstage, Port). *Mitigation:* export edges in the Backstage catalog format later, so we complement them rather than compete.
 
 ## 9. Success metrics and acceptance criteria
@@ -178,7 +178,7 @@ Weeks match the roadmap (Section 2.4). About 18 person-weeks: roughly one engine
 
 | Metric | Baseline (measured 11 Dec 2026) | Target, 90 days after M3 |
 |---|---|---|
-| Service-edge recall on the evaluation set | **0 of 16** (Online Boutique, Graph) | ≥ 90% gRPC, ≥ 70% HTTP |
+| Service-edge recall on the evaluation set | **0 of 16** (Online Boutique, Graph) | ≥ 90% gRPC, ≥ 70% HTTP, measured on repos not used during development |
 | Edge precision (resolved) | n/a | ≥ 95% |
 | Time and cost to answer "what does changing X affect?" | 44 s, ~5k tokens (P3 via chat) | < 2 s, 0 tokens |
 | Plan approvals where the impact panel is opened | 0 (doesn't exist) | ≥ 40% of multi-service plans |
@@ -207,7 +207,7 @@ Weeks match the roadmap (Section 2.4). About 18 person-weeks: roughly one engine
 
 Two working prototypes cover the two halves of this PRD.
 
-- **Edge extraction (FR-1 to FR-5): [callmap](https://github.com/CodexManvik/callmap).** It reads protos, client and server code and deployment wiring, and returns edges with file:line evidence. On Online Boutique @ cd7185d it finds **16 of 16** edges (14 gRPC, 2 HTTP) with no extra edge between application services, against the hand-made ground truth, where Code0's Graph found 0 of 16. It skips generated stubs, which is acceptance criterion 2. On the OpenTelemetry Demo, a repo it was not tuned on, it found 43 edges (31 between application units, 12 to infrastructure); an independent reviewer opened the cited line for 14 of them and about 25 others and found none fabricated. It also has known misses (Rust, Ruby and PHP gRPC servers; code copied in by a Dockerfile), listed in its README. This is a regex-level prototype, not a production parser, but it shows M1's exit criterion is reachable.
+- **Edge extraction (FR-1 to FR-5): [callmap](https://github.com/CodexManvik/callmap).** It reads protos, client and server code and deployment wiring, and returns edges with file:line evidence. On Online Boutique @ cd7185d it finds **16 of 16** edges (14 gRPC, 2 HTTP) with no extra edge between application services, against the hand-made ground truth, where Code0's Graph found 0 of 16. It skips generated stubs, which is acceptance criterion 2. On the OpenTelemetry Demo, a second repo that is a development set (its first run exposed bugs that were then fixed, so it is not a held-out test), it found 43 edges (31 between application units, 12 to infrastructure); an independent AI reviewer agent opened the cited line for 14 of them and about 25 others and found none fabricated. It also has known misses (Rust, Ruby and PHP gRPC servers; code copied in by a Dockerfile), listed in its README. This is a regex-level prototype, not a production parser, but it shows M1's exit criterion is reachable.
 - **Blast radius view (FR-8, FR-10): [ServiceMap](https://github.com/CodexManvik/frigga_sde).** A service catalog with a BFS blast-radius view. `callmap push` loads the 16 Boutique edges into it, and "who is affected if CurrencyService changes?" returns checkout and frontend at 1 hop, the two real callers from the manual answer in P3 (44 s and about 5k tokens through chat), plus loadgenerator at 2 hops through frontend.
 
 Neither prototype includes the plan-gate integration, the contract-versus-implementation classification in FR-8, or PR comments. Those are M3 onward.
