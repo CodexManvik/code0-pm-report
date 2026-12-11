@@ -109,3 +109,5 @@ In the P6 plan above, the agent wrote `go -C src/checkoutservice …`, which avo
 4. **Execution needs to be as exact as the plan.** Directory-bound commands, task-scoped commits and cleanup would make "approved means exactly this" true by construction.
 
 These four points drive the opportunities (Section 2), the three proposals (Section 3) and the PRD (Section 4).
+
+To test the first point, I had a prototype of the missing piece built, [callmap](https://github.com/CodexManvik/callmap). It reads the same repo and finds all 16 service-to-service edges, each with the file and line that prove it. That shows the gap is a product decision, not a technical limit.

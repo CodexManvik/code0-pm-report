@@ -15,6 +15,8 @@ Product Management Intern assignment for Frigga Cloud Labs, by Manvik Talwar.
 | 4 | [PRD: Service-aware blast radius](submission/04_PRD_blast_radius.md) | Personas, stories, FR/NFR, flows, wireframes, milestones, metrics, acceptance criteria |
 | 5 | [Code0 usage reflection](submission/05_code0_reflection.md) | 5 activities: the goal, what Code0 did, what I verified |
 
+**Working prototype:** [callmap](https://github.com/CodexManvik/callmap) finds the 16 service edges Code0's Graph missed on the same repo (16 of 16, with evidence). It is the proof behind proposal B.
+
 The same content as one document: [Code0_PM_Submission_Manvik_Talwar.pdf](Code0_PM_Submission_Manvik_Talwar.pdf)
 
 ## Evidence
@@ -32,5 +34,6 @@ The same content as one document: [Code0_PM_Submission_Manvik_Talwar.pdf](Code0_
 | Code0 Chat citations checked | 99 checked, all correct (one arithmetic slip in the plan, noted) |
 | Service edges shown in Graph (Online Boutique) | **0 of 16** (14 gRPC + 2 HTTP) |
 | Downstream services shown in Functions' checkout trace | **0 of 6** |
+| Edges found by the prototype ([callmap](https://github.com/CodexManvik/callmap)) on the same repo | 16 of 16 |
 | Cost of one impact answer via Chat | 44 s, ~5k tokens |
 | Setup failures (4 on first run, 1 with a misleading diagnosis) | 5 |

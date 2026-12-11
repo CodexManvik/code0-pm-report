@@ -75,6 +75,7 @@ A reviewer opens a plan's approval card → it reads "Affects 2 services: checko
 ### Technical considerations and dependencies
 - Static resolution per language: Go, Java, Python, Node and C# all have standard gRPC codegen patterns.
 - Precision risk on dynamic dispatch, which is why every edge has evidence and inferred edges are labelled.
+- **Feasibility is demonstrated, not assumed:** a prototype, [callmap](https://github.com/CodexManvik/callmap), finds all 16 Online Boutique edges with file:line evidence and no extra application edge. See the PRD, Section 11.
 - PR comments need a GitHub/GitLab app: a new permission surface.
 - **Dependencies:** the existing index service and its per-language parsers; the plan-gate data model (declared files and commands); deployable-unit detection for monorepos; a GitHub app for PR comments; design partners among Frigga's DevOps customers.
 
